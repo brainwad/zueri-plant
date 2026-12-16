@@ -116,8 +116,9 @@ copyrightable anyway; CC0 just removes any doubt.
 
 Not covered by CC0:
 
-- The screenshots in `docs/` show third-party content: the base map
-  (© swisstopo) and the cadastral survey and plan drawings (© Stadt Zürich).
+- The screenshots in `docs/` and the link preview image `web/og.jpg` show
+  third-party content: the base map (© swisstopo) and the cadastral survey and
+  plan drawings (© Stadt Zürich).
 - Things the web app loads at runtime, which aren't part of this repository
   and have their own terms: MapLibre GL JS (BSD-3-Clause), the Material
   Symbols font (Google Fonts), swisstopo map tiles and the Stadt Zürich open
