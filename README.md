@@ -1,25 +1,5 @@
 # Zürich public plans map
 
-The map shows public plans that are or were on display for public comment
-(öffentliche Planauflagen) in the city of Zürich.
-
-*   For each project, each available version of its plans can be selected;
-    where available, versions are linked to the city's web page.
-*   Multiple projects can be shown at the same time; the order of the shown
-    projects can be changed by drag and drop.
-*   Projects can be hidden by clicking the "eye" icon.
-*   Projects can be filtered by type and by publication date.
-*   The archive is complete since 2022; before that, coverage is incomplete.
-*   By default all layers of the plans are shown except the legends and the
-    traffic-order layers (the traffic-order foreground is switched on when a
-    traffic-order project is clicked); layers can be toggled.
-
-Live at https://zueri-plant.pages.dev/.
-
-![The whole city: one box per plan sheet](docs/overview.jpg)
-
-![Zoomed in on project 15020, Sihlhölzlibrücke (plan 4916-72), drawn on top of the neighbouring projects' plans](docs/plan.jpg)
-
 Slippy map of the public street-plan displays (öffentliche Planauflagen) of the
 Tiefbauamt Stadt Zürich, current and archived:
 
@@ -28,6 +8,12 @@ Tiefbauamt Stadt Zürich, current and archived:
 
 The plan PDFs are converted into vector data per layer, georeferenced against
 the cadastral survey and drawn with MapLibre GL on the swisstopo light base map.
+
+Live at https://zueri-plant.pages.dev/.
+
+![The whole city: one box per plan sheet](docs/overview.jpg)
+
+![Zoomed in on project 15020, Sihlhölzlibrücke (plan 4916-72)](docs/plan.jpg)
 
 ## Run
 
