@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Züri plant! – Karte der Planauflagen Stadt Zürich</title>
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0&icon_names=delete,keyboard_arrow_down,keyboard_arrow_up,straighten,visibility,visibility_lock,visibility_off">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside id="sidebar">
+    <header>
+      <div id="brand">
+        <h1>Züri plant!</h1>
+        <div id="subtitle" data-i18n="title"></div>
+      </div>
+      <div id="lang" role="group">
+        <button data-lang="de">DE</button><button data-lang="en">EN</button>
+      </div>
+      <div id="sheet-btns">
+        <button id="sheet-up" class="material-symbols-outlined">keyboard_arrow_up</button>
+        <button id="sheet-down" class="material-symbols-outlined">keyboard_arrow_down</button>
+      </div>
+    </header>
+    <input id="search" type="search" autocomplete="off">
+    <details id="layers" open>
+      <summary data-i18n="layers"></summary>
+      <div id="bg-switch"></div>
+      <ul id="layer-list"></ul>
+    </details>
+    <details id="filters-box" open>
+      <summary data-i18n="filters"></summary>
+      <div id="filters"></div>
+      <div id="date-filter"></div>
+    </details>
+    <div id="lists">
+      <div class="section" id="showing-head" data-i18n="showing"></div>
+      <ul id="showing-list" class="plist"></ul>
+      <div class="section" id="list-head"><span data-i18n="projects"></span> <span id="count"></span></div>
+      <ul id="project-list" class="plist"></ul>
+    </div>
+    <footer><span data-i18n="source"></span> <span id="generated"></span></footer>
+  </aside>
+  <main id="map">
+    <div id="chips"></div>
+    <div id="status"></div>
+    <div id="measure-hint" data-i18n="measureHint"></div>
+  </main>
+  <dialog id="welcome"></dialog>
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

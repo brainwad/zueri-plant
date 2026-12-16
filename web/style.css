@@ -1,0 +1,146 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; font: 14px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #222; }
+body { display: flex; }
+#sidebar { width: 360px; min-width: 280px; height: 100%; display: flex; flex-direction: column; border-right: 1px solid #ddd; background: #fafafa; }
+#sidebar header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 10px 12px 6px; }
+#brand { flex: 1 1 auto; min-width: 0; }
+#sidebar h1 { font-size: 20px; line-height: 1.15; margin: 0; white-space: nowrap; }
+/* one line: app.js shrinks the font until the subtitle fits (its width depends on the system font) */
+#subtitle { font-size: 12px; color: #555; white-space: nowrap; overflow: hidden; }
+/* language toggles: sidebar (#lang) and welcome screen */
+#lang, .lang-toggle { flex-shrink: 0; white-space: nowrap; }
+#lang button, .lang-toggle button { border: 1px solid #bbb; background: #fff; color: #000; padding: 2px 8px; cursor: pointer; font-size: 12px; }
+#lang button:first-child, .lang-toggle button:first-child { border-radius: 4px 0 0 4px; }
+#lang button:last-child, .lang-toggle button:last-child { border-radius: 0 4px 4px 0; border-left: 0; }
+#lang button.on, .lang-toggle button.on { background: #0f05a0; color: #fff; border-color: #0f05a0; }
+#search { margin: 4px 12px 8px; padding: 7px 9px; border: 1px solid #bbb; border-radius: 6px; font-size: 14px; }
+#layers { padding: 0 12px 6px; border-bottom: 1px solid #e3e3e3; }
+#layers summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+#layer-list { list-style: none; margin: 0; padding: 0 0 4px; font-size: 12px; }
+#layer-list li { padding: 2px 0; }
+#layer-list li.sub { padding-left: 18px; }
+#layer-list label { cursor: pointer; display: flex; gap: 6px; align-items: center; }
+#layer-list .n { color: #888; font-size: 12px; margin-left: auto; }
+#filters-box { border-bottom: 1px solid #e3e3e3; }
+#filters-box summary { cursor: pointer; font-weight: 600; padding: 4px 12px; }
+#count { color: #888; font-weight: 400; }
+.plist { list-style: none; margin: 0; padding: 0; overflow-y: auto; }
+/* 'showing' (up to 45% of the space, scrolls on its own) above the project list (the rest) */
+#lists { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#showing-list { flex: 0 1 auto; max-height: 45%; }
+#project-list { flex: 1 1 0; min-height: 60px; }
+#lists:not(.has-showing) > #showing-head, #lists:not(.has-showing) > #showing-list { display: none; }
+/* 'showing' and 'projects' headings look like the Layers/Filters <summary> (same disclosure triangles) */
+#lists > .section { flex-shrink: 0; display: list-item; list-style: disclosure-open inside; font-weight: 600; padding: 4px 12px; border-bottom: 1px solid #e3e3e3; cursor: pointer; user-select: none; }
+#showing-list { border-bottom: 1px solid #e3e3e3; }
+#lists.showing-collapsed > #showing-head, #lists.projects-collapsed > #list-head { list-style-type: disclosure-closed; }
+/* a collapsed section's list is hidden and the other one gets all the space */
+#lists.showing-collapsed > #showing-list, #lists.projects-collapsed > #project-list { display: none; }
+#lists.projects-collapsed > #showing-list { flex: 1 1 0; max-height: none; }
+.plist li { padding: 6px 12px; border-bottom: 1px solid #eee; cursor: pointer; }
+.plist li:hover { background: #eef; }
+.plist li.sel { background: #dde3ff; }
+.plist li.nomap { cursor: default; color: #777; }
+.plist li.nomap:hover { background: none; }
+.plist .num { font-weight: 600; margin-right: 6px; font-variant-numeric: tabular-nums; }
+.plist .meta { font-size: 12px; color: #666; }
+.plist .badge { font-size: 11px; border: 1px solid #ccc; border-radius: 8px; padding: 0 6px; margin-left: 4px; color: #666; white-space: nowrap; }
+.plist .badge.active { border-color: #c00; color: #c00; }
+.plist a { color: #0f05a0; }
+.plist .links { font-size: 12px; margin-top: 2px; }
+.plist .links a { margin-right: 8px; white-space: nowrap; }
+.plist .links .cur { font-weight: 600; }
+/* several versions: one per line below the label */
+.plist .links.multi > * { display: block; padding-left: 8px; margin-right: 0; overflow: hidden; text-overflow: ellipsis; }
+.plist .links.multi > div { padding-left: 4px; white-space: nowrap; }
+.plist .links input[type="radio"] { margin: 0 4px 0 0; vertical-align: -2px; cursor: pointer; }
+footer { font-size: 11px; color: #888; padding: 6px 12px; border-top: 1px solid #e3e3e3; }
+#map { flex: 1; height: 100%; position: relative; }
+/* plan number tab on a drawn sheet's top border (height, font size and colour set in app.js) */
+.sheet-label { display: flex; align-items: center; gap: 2px; padding: 0 4px 0 2px; border-radius: 3px; color: #fff; font-weight: 600; white-space: nowrap; }
+.sheet-label a, .sheet-label span { color: inherit; text-decoration: none; }
+.sheet-label a { cursor: pointer; }
+.sheet-eye { border: 0; background: none; color: inherit; padding: 0; font-size: 1.1em; line-height: 1; cursor: pointer; }
+/* hidden: versions are picked in the sidebar's 'showing' section */
+#chips { display: none; position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 2; gap: 8px; flex-wrap: wrap; justify-content: center; max-width: 90%; }
+.chip { position: relative; background: #fff; border: 1px solid #999; border-radius: 16px; padding: 4px 12px; box-shadow: 0 1px 4px rgba(0,0,0,.2); cursor: pointer; white-space: nowrap; font-size: 13px; }
+.chip:hover { border-color: #0f05a0; }
+.chip .num { font-weight: 600; margin-right: 4px; }
+.chip .menu { position: absolute; top: 100%; left: 0; margin-top: 4px; background: #fff; border: 1px solid #999; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,.25); list-style: none; padding: 4px 0; min-width: 100%; z-index: 10; }
+.chip.open { z-index: 5; }
+.chip .menu li { padding: 4px 12px; }
+.chip .menu li:hover { background: #eef; }
+.chip .menu li.cur { font-weight: 600; }
+.chip .menu li.dis { color: #aaa; cursor: default; }
+.chip .menu li.dis:hover { background: none; }
+#status { position: absolute; bottom: 30px; left: 10px; z-index: 2; background: rgba(255,255,255,.9); padding: 3px 8px; border-radius: 4px; font-size: 12px; display: none; }
+/* buttons to step the bottom sheet between hidden, half and full height: mobile only */
+#sheet-btns { display: none; flex-shrink: 0; gap: 4px; }
+#sheet-btns button { border: 1px solid #bbb; border-radius: 4px; background: #fff; color: #333; font-size: 20px; line-height: 1; padding: 1px; cursor: pointer; }
+#sheet-show { display: none; }
+#sheet-show button { font-size: 22px; }
+@media (max-width: 700px) {
+  body { flex-direction: column-reverse; }
+  #sidebar { width: 100%; height: 45%; min-width: 0; border-right: 0; border-top: 1px solid #ddd; }
+  #map { height: 55%; }
+  #sheet-btns { display: flex; }
+  body.sheet-full #sidebar { height: 100%; border-top: 0; }
+  body.sheet-full #map { display: none; }
+  body.sheet-full #sheet-up, body.sheet-hidden #sheet-down { display: none; }
+  /* hidden: no sheet at all, the map fills the screen; a floating button brings the sheet back */
+  body.sheet-hidden #sidebar { display: none; }
+  body.sheet-hidden #map { height: 100%; }
+  body.sheet-hidden #sheet-show { display: block; }
+}
+.plist li.shown { border-left: 6px solid; padding-left: 8px; }
+.chip { border-width: 2px; }
+.eye { border: 0; background: none; padding: 0 4px 0 0; cursor: pointer; color: #555; font-size: 18px; line-height: 1; vertical-align: -4px; }
+/* long press (solo mode): no text selection or iOS callout */
+.eye { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.eye:hover { color: #000; }
+.chip .eye { font-size: 18px; padding-right: 6px; }
+.chip.off { opacity: .6; }
+.plist li[draggable="true"] { cursor: grab; }
+.plist li.dragging { opacity: .4; }
+.plist li.drop-above { box-shadow: inset 0 3px 0 #0f05a0; }
+.plist li.drop-below { box-shadow: inset 0 -3px 0 #0f05a0; }
+#filters { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 12px 6px; }
+#filters .filter { border: 1px solid #bbb; background: #fff; color: #555; border-radius: 12px; padding: 2px 8px; font-size: 12px; cursor: pointer; }
+#filters .filter.on { background: #0f05a0; border-color: #0f05a0; color: #fff; }
+#bg-switch { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; padding: 2px 0 6px; font-size: 12px; }
+#bg-switch .filter { border: 1px solid #bbb; background: #fff; color: #555; border-radius: 12px; padding: 2px 8px; font-size: 12px; cursor: pointer; }
+#bg-switch .filter.on { background: #0f05a0; border-color: #0f05a0; color: #fff; }
+/* measuring tool */
+.measure-btn .material-symbols-outlined { font-size: 20px; line-height: 29px; }
+.maplibregl-ctrl-group .measure-btn.on { background: #007aff; color: #fff; }
+#measure-hint { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 3; max-width: 60%; background: #007aff; color: #fff; padding: 4px 10px; border-radius: 4px; font-size: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.25); display: none; }
+body.measuring #measure-hint { display: block; }
+body.measuring .maplibregl-canvas-container.maplibregl-interactive,
+body.measuring .maplibregl-canvas { cursor: crosshair !important; }
+body.measuring .sheet-label { pointer-events: none; }
+/* label above its segment: the marker turns the outer element about the segment's midpoint */
+.measure-label { transform: translateY(-11px); background: #007aff; color: #fff; font-size: 12px; font-weight: 600; line-height: 16px; padding: 0 4px; border-radius: 3px; white-space: nowrap; cursor: pointer; }
+.measure-label.sel { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #007aff; }
+.measure-del { display: flex; border: 0; padding: 2px; border-radius: 4px; background: #fff; color: #c00; box-shadow: 0 1px 4px rgba(0,0,0,.35); cursor: pointer; }
+.measure-del .material-symbols-outlined { font-size: 20px; }
+/* publication date filter: month track with start/end knobs */
+#date-filter { padding: 0 22px 8px 12px; font-size: 12px; color: #555; }
+#date-filter .date-label { font-weight: 600; color: #000; }
+.date-track { position: relative; height: 6px; margin: 10px 0 16px 10px; background: #ddd; border-radius: 3px; }
+.date-sel { position: absolute; top: 0; height: 100%; background: #0f05a0; }
+.date-knob { position: absolute; top: -6px; width: 10px; height: 18px; box-sizing: border-box; background: #fff; border: 2px solid #0f05a0; cursor: ew-resize; touch-action: none; }
+.date-knob.start { transform: translateX(-100%); border-radius: 9px 0 0 9px; }
+.date-knob.end { border-radius: 0 9px 9px 0; }
+.date-tick { position: absolute; top: 9px; transform: translateX(-50%); font-size: 10px; color: #888; }
+.date-tick::before { content: ''; position: absolute; top: -9px; left: 50%; width: 1px; height: 6px; background: #aaa; }
+/* welcome screen (first visit) */
+#welcome { max-width: 520px; border: 0; border-radius: 8px; padding: 20px 24px; box-shadow: 0 4px 24px rgba(0,0,0,.3); font-size: 14px; line-height: 1.45; }
+#welcome::backdrop { background: rgba(0,0,0,.35); }
+#welcome .welcome-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
+#welcome h2 { margin: 0; font-size: 22px; line-height: 1.15; }
+#welcome .welcome-sub { color: #555; font-size: 14px; }
+#welcome ul { margin: 8px 0 16px; padding-left: 20px; }
+#welcome li { margin: 4px 0; }
+#welcome li .material-symbols-outlined { font-size: 18px; vertical-align: -4px; color: #555; }
+#welcome form { text-align: right; }
+#welcome form button { border: 0; border-radius: 4px; background: #0f05a0; color: #fff; padding: 6px 16px; font-size: 14px; cursor: pointer; }
