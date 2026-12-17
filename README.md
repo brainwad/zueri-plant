@@ -42,7 +42,11 @@ single planauflagen or documents).
     `pdftocairo -svg` once per category with only that category's OCGs on
     (layer state rewritten through an incremental update); the SVG is parsed
     into polygons, polylines and text-glyph outlines, clipped and with dashes
-    expanded (`svgparse.py`). PDFs without layers end up in "Plan ohne Ebenen".
+    expanded (`svgparse.py`). PDFs without layers are split into the same
+    categories heuristically after georeferencing (`split_flat_plan` in
+    `build.py`): by colour, opacity, shape and size, and for the grey linework
+    by its distance to the cadastral survey (base data vs. existing state);
+    demolition hatching (double slashes) is picked out first (`split_abbruch`).
 *   **Georeferencing** (`georef.py`): the plan's base-data linework is matched
     against land cover, parcels and single objects of the Amtliche Vermessung:
     FFT cross-correlation over all rotations at the title-block scale, a fine
