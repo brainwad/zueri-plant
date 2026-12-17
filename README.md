@@ -7,7 +7,8 @@ Tiefbauamt Stadt Zürich, current and archived:
 *   [Planauflagen-Archiv](https://www.stadt-zuerich.ch/de/planen-und-bauen/projekte-und-ausschreibungen/oeffentliche-ausschreibungen-auflage/ausschreibungen-im-strassenraum/oeffentliche-planauflagen/planauflagen-archiv.html)
 
 The plan PDFs are converted into vector data per layer, georeferenced against
-the cadastral survey and drawn with MapLibre GL on the swisstopo light base map.
+the cadastral survey and drawn with MapLibre GL on the city's cadastral survey
+map (with the swisstopo light base map as an alternative).
 
 Live at https://zueri-plant.pages.dev/.
 
@@ -17,25 +18,34 @@ Live at https://zueri-plant.pages.dev/.
 
 ## Run
 
-Needs python3 with numpy and pycairo, and poppler (`pdftocairo`, `pdftotext`).
+Needs python3 with numpy, pycairo and PyGObject (`GdkPixbuf`), poppler
+(`pdftocairo`, `pdftotext`, `pdfinfo`), and ImageMagick (`convert`).
 Data goes to `~/zurich_plans_data` (outside the source tree).
 
 ```shell
-python3 -B pipeline/fetch.py       # plan list, PDFs, perimeters of current plans
-./pipeline/fetch_ref.sh         # cadastral survey reference data (WFS)
-python3 -B pipeline/build.py       # per-PDF extraction + georeferencing, index
-python3 serve.py --port 8417    # http://<host>:8417/
+python3 -B pipeline/fetch.py             # plan list, PDFs, perimeters of current plans
+python3 -B pipeline/fetch_extra.py       # optional: older archived plans (back to 2020)
+./pipeline/fetch_ref.sh                  # city cadastral survey reference data (WFS)
+python3 -B pipeline/fetch_ref_border.py  # optional: neighbouring municipalities' survey
+python3 -B pipeline/build.py             # per-PDF extraction + georeferencing, index
+python3 serve.py --port 8417             # http://<host>:8417/
 ```
 
-`build.py` caches per-document results in `~/zurich_plans_data/work/docs`;
-re-runs only process new documents (`--force` to redo all, `--only ID,...` for
-single planauflagen or documents).
+`build.py` caches per-document results in `~/zurich_plans_data/work/docs` (and
+traffic-order maps in `work/vv`); re-runs skip cached documents of the current
+pipeline version and reuse stored georeferencing when only vector extraction
+changes (`--force` to redo all, `--regeoref` to redo georeferencing,
+`--only ID,...` for single planauflagen or documents).
 
 ## How it works
 
 *   **Data source**: the iframe app on the city pages reads
     `https://taz.stadt-zuerich.ch/baustellenliste-planauflage/data/*.json`
     (lists, per-planauflage documents); PDFs are under `files/planauflagen/{id}/`.
+    Optionally, `fetch_extra.py` adds older planauflagen (back to 2020) from
+    the IG Quartierparkplätze archive (`quartierparkplaetze.ch/archiv`) that
+    are no longer on the official list; that site is never linked (an entry
+    gets a link only if the Wayback Machine has the city's own page).
 *   **Layers**: every PDF optional-content group (OCG) is mapped to one of the
     common categories of the TAZ plan standard (01 Titelblatt ... 09
     Anschlussprojekte) by name (`layers.py`). The page is rendered with
@@ -48,24 +58,30 @@ single planauflagen or documents).
     by its distance to the cadastral survey (base data vs. existing state);
     demolition hatching (double slashes) is picked out first (`split_abbruch`).
 *   **Georeferencing** (`georef.py`): the plan's base-data linework is matched
-    against land cover, parcels and single objects of the Amtliche Vermessung:
+    against land cover, parcels and single objects of the Amtliche Vermessung
+    (the city's survey, plus the canton's survey of neighbouring municipalities
+    along the city boundary when `fetch_ref_border.py` has been run):
     FFT cross-correlation over all rotations at the title-block scale, a fine
     search, then ICP to the exact edges. Search windows come from the WFS
-    perimeters of current plans, the street names in titles and file names, or
-    already georeferenced sheets of the same planauflage / project. A sheet is
+    perimeters of current plans, public-transport stop names (via
+    geo.admin.ch), addresses, street names (in titles, file names and sheet
+    text), survey parcel/building numbers on the sheet, or already
+    georeferenced sheets of the same planauflage / project. A sheet is
     accepted when the base linework lies on survey edges with a median residual
     of a few centimetres (wrong matches: about 25 cm, i.e. random) and enough
     of it (15-45 %, depending on the residual) lies within 25 cm of an edge.
     A final affine step absorbs slightly anisotropic exports.
-    Search windows also come from addresses in titles and file names.
 *   **Projects and versions**: the project number (TAZ Bau-Nr.) is voted from
     all plan documents of a planauflage (incl. profiles): the title-block field
     next to 'Plan-Nr.' and plan numbers count most, then DGN names in the layer
     tree and file names; a number seen only in free text (often an adjacent
-    project's label) is not enough. Planauflagen of the same project are its
-    versions. Without a number, a planauflage only joins one with (nearly) the
-    same title and an overlapping footprint, otherwise it stands alone.
-    Projects are listed newest publication first.
+    project's label) is not enough. ERZ collection-point plans fall back to
+    their `BASöG` number when no Bau-Nr. is found. Planauflagen of the same
+    project are its versions. Without a number, a planauflage only joins one
+    with (nearly) the same title and an overlapping footprint, otherwise it
+    stands alone. Projects are categorised as road projects, traffic orders
+    (noise abatement without construction plans) or waste collection points,
+    and listed newest publication first.
 *   **Sheet furniture**: full-height vertical lines that separate a title /
     legend column (with no survey linework beyond them), and content far from
     the matched survey linework, are moved to the title layer.
@@ -80,9 +96,9 @@ single planauflagen or documents).
     into filled polygons, one stacked layer per colour, and added to the
     vectors.
 *   **Drittprojekte**: content of the "Anschlussprojekt" layer is split into
-    spatial clusters; the project number in each cluster's label is read. A
-    fragment is hidden when its project has a georeferenced plan of its own
-    (unlabelled fragments: when another project's plan covers it).
+    spatial clusters; the project number in each cluster's label is read. On
+    layered PDFs, a fragment is hidden when its label names another project
+    that has a georeferenced plan of its own.
 *   **Web app** (`web/`): no build step. Plan vectors load per sheet for all
     sheets in view from zoom 15.5, drawn on an 80 % white backdrop.
     Overlapping sheets are stacked by kind of content across all sheets
@@ -90,8 +106,8 @@ single planauflagen or documents).
     base data of one plan (filled streets and buildings) does not hide another
     plan. Plan files
     are fetched and decoded in MapLibre's worker (`plan://` protocol), not on
-    the main thread; sheets out of view stay cached up to 40 MB of plan files
-    (uncompressed; `size` per sheet in `index.json`).
+    the main thread; sheets out of view stay cached up to 30 sheets / 40 MB of
+    plan files (uncompressed; `size` per sheet in `index.json`).
     Every project with rendered plan details gets a colour: an outline around
     its sheets and an entry in the 'Angezeigt / Showing' section of the list
     (radio buttons to pick the version if there are several).
@@ -99,9 +115,10 @@ single planauflagen or documents).
     than half of their bbox within the selected version's sheets, e.g. a long
     project published in sections) are shown alongside as footprints; at plan
     zoom as undrawn boxes in the project's colour.
-    Each drawn sheet has a tab with its plan number (`planNr` in `index.json`,
-    from the title block; else the file name) on its top border, linking to the
-    sheet's PDF.
+    Each drawn sheet has a tab with its plan number (`planNr` in `index.json`:
+    ELO business number for traffic orders, plan number from the title block
+    for plans, else the file name) on its top border, linking to the sheet's
+    PDF (where available), with an eye button to hide individual sheets.
     Measuring tool (ruler button): click points; from the third point on, each
     point lies on the line through the previous two unless Shift is held.
     Measurements stay (in `localStorage`) until selected and deleted (Del /

@@ -8,7 +8,7 @@ B='https://www.ogd.stadt-zuerich.ch/wfs/geoportal/Amtliche_Vermessung_Stadt_Zuer
 for pair in boflaeche:av_bo_boflaeche_a liegenschaft:av_li_liegenschaft_a \
     ei_flaeche:av_ei_flaechenelement_a ei_linie:av_ei_linienelement \
     strassenstueck:av_geb_strassenstueck lokname:av_geb_lokalisationsname \
-    strnamen_t:av_geb_strassennamen_t; do
+    strnamen_t:av_geb_strassennamen_t adressen:av_geb_gebaeudeadresse_t; do
   f="${pair%%:*}"
   t="${pair#*:}"
   curl -sSL "$B&TYPENAME=$t" -o "$f.json"
